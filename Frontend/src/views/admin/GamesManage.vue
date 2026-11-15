@@ -1745,6 +1745,7 @@ onUnmounted(() => {
                     }
 
                     input[type="checkbox"] {
+                        @include mixins.focus-ring;
                         appearance: none;
                         width: 1.2rem;
                         height: 1.2rem;
