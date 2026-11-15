@@ -730,7 +730,7 @@ onUnmounted(() => {
                 <h2>Forge New Game</h2>
                 <button id="close-modal" class="modal-close" @click="isModalOpen = false">&times;</button>
             </div>
-            <form>
+            <form @submit.prevent="createGames">
                 <div class="form-group">
                     <label>Game Title *</label>
                     <input type="text" v-model="form.title" required />
@@ -787,7 +787,7 @@ onUnmounted(() => {
                 </div>
                 <div class="form-actions">
                     <button type="button" class="cancel-btn" @click="isModalOpen = false">Cancel</button>
-                    <button type="submit" class="save-btn" @click="createGames">Add Game</button>
+                    <button type="submit" class="save-btn">Add Game</button>
                 </div>
             </form>
         </div>
