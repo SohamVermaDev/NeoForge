@@ -1,10 +1,31 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
-import { fetchGamesRequest } from "@/services/gameService";
+import { createGameRequest, fetchGamesRequest } from "@/services/gameService";
 import getGameErrorMessage from "@/constants/gamesErrors";
 
 const authStore = useAuthStore();
+
+const isModalOpen = ref(false);
+const form = reactive({
+    title: "",
+    developer: "",
+    genre: "",
+    price: 0,
+    platforms: [],
+    rating: 0,
+    stock: 0,
+});
+
+const resetForm = () => {
+    form.title = "";
+    form.developer = "";
+    form.genre = "";
+    form.price = 0;
+    form.platforms = [];
+    form.rating = 0;
+    form.stock = 0;
+};
 
 const games = ref([]);
 const fetchError = ref(null);
@@ -399,6 +420,17 @@ const fetchGames = async () => {
     }
 };
 
+const createGames = async () => {
+    try {
+        await createGameRequest(authStore.token, form);
+        resetForm();
+        isModalOpen.value = false;
+        fetchGames();
+    } catch (error) {
+        alert(`Error creating game: ${error.message}`);
+    }
+};
+
 const handleOnline = () => {
     if (fetchError.value) fetchGames();
 };
@@ -463,7 +495,7 @@ onUnmounted(() => {
                 <input v-model="searchTerm" type="text" placeholder="Search games..." class="search-input" />
                 <button class="reset" @click="resetFilters">Reset All Filters</button>
                 <div class="add-game-container">
-                    <button class="add-game-btn">+ Add New Game</button>
+                    <button class="add-game-btn" @click="isModalOpen = true">+ Add New Game</button>
                 </div>
             </div>
             <div class="filter-wrapper">
@@ -692,70 +724,70 @@ onUnmounted(() => {
             </div>
         </div>
     </div>
-    <div class="modal-overlay">
+    <div class="modal-overlay" :class="{ open: isModalOpen }">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Forge New Game</h2>
-                <button id="close-modal" class="modal-close">&times;</button>
+                <button id="close-modal" class="modal-close" @click="isModalOpen = false">&times;</button>
             </div>
             <form>
                 <div class="form-group">
                     <label>Game Title *</label>
-                    <input type="text" required />
+                    <input type="text" v-model="form.title" required />
                 </div>
                 <div class="form-group">
                     <label>Developer/Publisher *</label>
-                    <input type="text" required placeholder="e.g., Electronic Arts, Activision" />
+                    <input type="text" v-model="form.developer" required placeholder="e.g., Electronic Arts, Activision" />
                 </div>
                 <div class="form-group">
                     <label>Genre *</label>
-                    <input type="text" required placeholder="e.g., RPG, Action" />
+                    <input type="text" v-model="form.genre" required placeholder="e.g., RPG, Action" />
                 </div>
                 <div class="form-group">
                     <label>Price ($) *</label>
-                    <input type="number" step="0.01" min="0" required />
+                    <input type="number" v-model="form.price" step="0.01" min="0" required />
                 </div>
                 <div class="form-group">
                     <label>Platforms *</label>
                     <div class="platform-checkboxes">
                         <label>
-                            <input type="checkbox" value="pc" />
+                            <input type="checkbox" value="pc" v-model="form.platforms" />
                             <div class="checkmark"></div>
                             <span class="platform pc">PC</span>
                         </label>
                         <label>
-                            <input type="checkbox" value="ps5" />
+                            <input type="checkbox" value="ps5" v-model="form.platforms" />
                             <div class="checkmark"></div>
                             <span class="platform ps5">PS5</span>
                         </label>
                         <label>
-                            <input type="checkbox" value="ps4" />
+                            <input type="checkbox" value="ps4" v-model="form.platforms" />
                             <div class="checkmark"></div>
                             <span class="platform ps4">PS4</span>
                         </label>
                         <label>
-                            <input type="checkbox" value="xsx" />
+                            <input type="checkbox" value="xsx" v-model="form.platforms" />
                             <div class="checkmark"></div>
                             <span class="platform xsx">XSX</span>
                         </label>
                         <label>
-                            <input type="checkbox" value="nsw" />
+                            <input type="checkbox" value="nsw" v-model="form.platforms" />
                             <div class="checkmark"></div>
                             <span class="platform nsw">NSW</span>
                         </label>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Stock *</label>
-                    <input type="number" min="0" required />
+                    <label>Rating (0-10)</label>
+                    <input type="number" v-model="form.rating" step="0.1" min="0.1" max="10" value="0" />
                 </div>
                 <div class="form-group">
-                    <label>Rating (0-10)</label>
-                    <input type="number" step="0.1" min="0.1" max="10" value="0" />
+                    <label>Stock *</label>
+                    <input type="number" v-model="form.stock" min="0" required />
                 </div>
                 <div class="form-actions">
-                    <button type="button" class="cancel-btn">Cancel</button>
-                    <button type="submit" class="save-btn">Add Game</button>
+                    <button type="button" class="cancel-btn" @click="isModalOpen = false">Cancel</button>
+                    <button type="submit" class="save-btn" @click="createGames">Add Game</button>
                 </div>
             </form>
         </div>
