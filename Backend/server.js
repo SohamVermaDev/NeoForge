@@ -1,9 +1,10 @@
 require("dotenv").config();
 
 const requiredEnv = [
-    "PORT",
+    "SERVER_PORT",
     "JWT_SECRET",
     "DB_HOST",
+    "DB_PORT",
     "DB_USER",
     "DB_PASSWORD",
     "DB_NAME",
@@ -17,12 +18,12 @@ if (missingEnv.length > 0) {
 }
 
 if (
-    !process.env.PORT?.trim() ||
-    !Number.isInteger(Number(process.env.PORT)) ||
-    Number(process.env.PORT) < 0
+    !process.env.SERVER_PORT?.trim() ||
+    !Number.isInteger(Number(process.env.SERVER_PORT)) ||
+    Number(process.env.SERVER_PORT) < 0
 ) {
     console.error(
-        `PORT must be a valid non-negative integer. Current value: ${process.env.PORT}`
+        `SERVER_PORT must be a valid non-negative integer. Current value: ${process.env.SERVER_PORT}`
     );
     process.exit(1);
 }
@@ -43,7 +44,7 @@ const { testConnection } = require("./db");
 
 const app = express();
 app.use(helmet());
-const port = process.env.PORT;
+const port = process.env.SERVER_PORT;
 
 const limiter = rateLimit({
     windowMs: 5 * 60 * 1000,
