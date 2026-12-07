@@ -27,6 +27,11 @@ const resetForm = () => {
     form.stock = 0;
 };
 
+const closeModal = () => {
+    resetForm();
+    isModalOpen.value = false;
+};
+
 const games = ref([]);
 const fetchError = ref(null);
 const isLoading = ref(true);
@@ -724,11 +729,11 @@ onUnmounted(() => {
             </div>
         </div>
     </div>
-    <div class="modal-overlay" :class="{ open: isModalOpen }">
+    <div class="modal-overlay" :class="{ open: isModalOpen }" @click.self="closeModal">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>Forge New Game</h2>
-                <button id="close-modal" class="modal-close" @click="isModalOpen = false">&times;</button>
+                <button id="close-modal" class="modal-close" @click="closeModal">&times;</button>
             </div>
             <form @submit.prevent="createGames">
                 <div class="form-group">
@@ -786,7 +791,7 @@ onUnmounted(() => {
                     <input type="number" v-model="form.stock" min="0" required />
                 </div>
                 <div class="form-actions">
-                    <button type="button" class="cancel-btn" @click="isModalOpen = false">Cancel</button>
+                    <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
                     <button type="submit" class="save-btn">Add Game</button>
                 </div>
             </form>
