@@ -11,20 +11,20 @@ const form = reactive({
     title: "",
     developer: "",
     genre: "",
-    price: 0,
     platforms: [],
-    rating: 0,
-    stock: 0,
+    price: null,
+    rating: null,
+    stock: null,
 });
 
 const resetForm = () => {
     form.title = "";
     form.developer = "";
     form.genre = "";
-    form.price = 0;
     form.platforms = [];
-    form.rating = 0;
-    form.stock = 0;
+    form.price = null;
+    form.rating = null;
+    form.stock = null;
 };
 
 const closeModal = () => {
@@ -750,7 +750,7 @@ onUnmounted(() => {
                 </div>
                 <div class="form-group">
                     <label>Price ($) *</label>
-                    <input type="number" v-model="form.price" step="0.01" min="0" required />
+                    <input type="number" v-model.number="form.price" step="0.01" min="0" required />
                 </div>
                 <div class="form-group">
                     <label>Platforms *</label>
@@ -784,11 +784,11 @@ onUnmounted(() => {
                 </div>
                 <div class="form-group">
                     <label>Rating (0-10)</label>
-                    <input type="number" v-model="form.rating" step="0.1" min="0.1" max="10" value="0" />
+                    <input type="number" v-model.number="form.rating" step="0.1" min="0.1" max="10" value="0" />
                 </div>
                 <div class="form-group">
                     <label>Stock *</label>
-                    <input type="number" v-model="form.stock" min="0" required />
+                    <input type="number" v-model.number="form.stock" min="0" required />
                 </div>
                 <div class="form-actions">
                     <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
