@@ -793,10 +793,6 @@ onUnmounted(() => {
                     <label>Genre *</label>
                     <input type="text" v-model="form.genre" required placeholder="e.g., RPG, Action" />
                 </div>
-                <div class="form-group">
-                    <label>Price ($) *</label>
-                    <input type="number" v-model.number="form.price" step="0.01" min="0" required />
-                </div>
                 <div class="form-group platform-row">
                     <label>Platforms *</label>
                     <div class="platform-checkboxes">
@@ -822,13 +818,19 @@ onUnmounted(() => {
                         </label>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Rating (0-10)</label>
-                    <input type="number" v-model.number="form.rating" step="0.1" min="0.1" max="10" value="0" />
-                </div>
-                <div class="form-group">
-                    <label>Stock *</label>
-                    <input type="number" v-model.number="form.stock" min="0" required />
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Price ($) *</label>
+                        <input type="number" v-model.number="form.price" step="0.01" min="0" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Rating (0-10)</label>
+                        <input type="number" v-model.number="form.rating" step="0.1" min="0.1" max="10" value="0" />
+                    </div>
+                    <div class="form-group">
+                        <label>Stock *</label>
+                        <input type="number" v-model.number="form.stock" min="0" required />
+                    </div>
                 </div>
                 <div class="form-actions">
                     <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
@@ -1662,22 +1664,19 @@ onUnmounted(() => {
     display: flex;
     flex-direction: column;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(1.25px);
     z-index: 2000;
     justify-content: center;
     align-items: center;
-    transition: all 0.2s ease;
-    overflow: hidden;
+    padding: 1rem;
 
     .modal-content {
         background: colors.$bg-card;
-        border-radius: variables.$radius-lg;
-        width: 40vw;
+        border-radius: 0.75rem;
+        width: 100%;
+        max-width: 40rem;
         max-height: 95vh;
         height: auto;
         overflow-y: auto;
@@ -1841,6 +1840,17 @@ onUnmounted(() => {
                             }
                         }
                     }
+                }
+            }
+
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 1.25rem;
+                margin-bottom: 1.2rem;
+
+                .form-group {
+                    margin-bottom: 0;
                 }
             }
 
