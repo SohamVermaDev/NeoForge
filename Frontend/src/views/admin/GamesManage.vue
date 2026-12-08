@@ -797,32 +797,27 @@ onUnmounted(() => {
                     <label>Price ($) *</label>
                     <input type="number" v-model.number="form.price" step="0.01" min="0" required />
                 </div>
-                <div class="form-group">
+                <div class="form-group platform-row">
                     <label>Platforms *</label>
                     <div class="platform-checkboxes">
-                        <label>
+                        <label class="platform-label">
                             <input type="checkbox" value="pc" v-model="form.platforms" />
-                            <div class="checkmark"></div>
                             <span class="platform pc">PC</span>
                         </label>
-                        <label>
+                        <label class="platform-label">
                             <input type="checkbox" value="ps5" v-model="form.platforms" />
-                            <div class="checkmark"></div>
                             <span class="platform ps5">PS5</span>
                         </label>
-                        <label>
+                        <label class="platform-label">
                             <input type="checkbox" value="ps4" v-model="form.platforms" />
-                            <div class="checkmark"></div>
                             <span class="platform ps4">PS4</span>
                         </label>
-                        <label>
+                        <label class="platform-label">
                             <input type="checkbox" value="xsx" v-model="form.platforms" />
-                            <div class="checkmark"></div>
                             <span class="platform xsx">XSX</span>
                         </label>
-                        <label>
+                        <label class="platform-label">
                             <input type="checkbox" value="nsw" v-model="form.platforms" />
-                            <div class="checkmark"></div>
                             <span class="platform nsw">NSW</span>
                         </label>
                     </div>
@@ -1157,6 +1152,8 @@ onUnmounted(() => {
                         gap: 0.4rem;
 
                         @at-root .platform {
+                            @include mixins.flex-center;
+                            display: inline-flex;
                             padding: 0.2rem 0.5rem;
                             border-radius: 0.25rem;
                             font-size: 0.75rem;
@@ -1775,42 +1772,72 @@ onUnmounted(() => {
                     }
                 }
 
-                .platform-checkboxes {
+                &.platform-row {
                     display: flex;
-                    flex-wrap: wrap;
-                    gap: 1rem;
+                    align-items: center;
+                    gap: 1.25rem;
+                    margin-bottom: 1.5rem;
 
                     label {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 0.3rem;
-                        font-weight: normal;
+                        margin-bottom: 0;
+                        white-space: nowrap;
                     }
 
-                    input[type="checkbox"] {
-                        @include mixins.focus-ring;
-                        appearance: none;
-                        width: 1.2rem;
-                        height: 1.2rem;
-                        border: 1px solid colors.$border-divider;
-                        border-radius: 4px;
-                        background: transparent;
-                        cursor: pointer;
-                        position: relative;
+                    .platform-checkboxes {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 0.6rem;
+                        margin-top: 0;
 
-                        &:checked {
-                            border-color: colors.$accent;
+                        .platform-label {
+                            cursor: pointer;
+                            position: relative;
 
-                            &::after {
-                                content: "";
+                            input[type="checkbox"] {
                                 position: absolute;
-                                top: 50%;
-                                left: 50%;
-                                transform: translate(-50%, -50%);
-                                width: 0.6rem;
-                                height: 0.6rem;
-                                background: colors.$accent;
-                                border-radius: 2px;
+                                opacity: 0;
+                                width: 1px;
+                                height: 1px;
+                                pointer-events: none;
+                            }
+
+                            .platform {
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                transition: variables.$transition-smooth;
+                            }
+
+                            input:not(:checked) + .platform {
+                                opacity: 1;
+                                background: transparent;
+                                border-color: colors.$border-divider;
+                                color: colors.$text-secondary;
+                                filter: none;
+                            }
+
+                            input:not(:checked) + .platform:hover {
+                                color: colors.$text-primary;
+
+                                border-color: functions.alpha(colors.$text-primary, 0.3);
+
+                                background: functions.alpha(colors.$text-primary, 0.06);
+
+                                transform: translateY(-1px);
+                            }
+
+                            input:checked + .platform {
+                                opacity: 1;
+                                filter: grayscale(0%);
+                            }
+
+                            input:focus-visible + .platform {
+                                opacity: 1;
+                                filter: grayscale(0%);
+                                outline: none;
+                                box-shadow:
+                                    0 0 0 2px colors.$bg-card,
+                                    0 0 0 4px colors.$accent;
                             }
                         }
                     }
