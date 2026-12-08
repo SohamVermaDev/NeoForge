@@ -1,12 +1,14 @@
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
 import { createGameRequest, fetchGamesRequest } from "@/services/gameService";
 import getGameErrorMessage from "@/constants/gamesErrors";
 
 const authStore = useAuthStore();
 
+const modalRef = ref(null);
 const isModalOpen = ref(false);
+let previousBodyOverflow = "";
 const form = reactive({
     title: "",
     developer: "",
@@ -31,6 +33,46 @@ const closeModal = () => {
     resetForm();
     isModalOpen.value = false;
 };
+
+const handleTabTrap = (e) => {
+    if (!modalRef.value) return;
+
+    const focusableElements = modalRef.value.querySelectorAll(
+        "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
+    );
+
+    if (focusableElements.length === 0) return;
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement.focus();
+        }
+    } else {
+        if (document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+        }
+    }
+};
+
+watch(isModalOpen, async (isOpen) => {
+    if (isOpen) {
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        await nextTick();
+        if (!isModalOpen.value || !modalRef.value) return;
+
+        const firstInput = modalRef.value.querySelector("input:not([type='checkbox']):not([disabled])");
+        if (firstInput) firstInput.focus();
+    } else {
+        document.body.style.overflow = previousBodyOverflow;
+    }
+});
 
 const games = ref([]);
 const fetchError = ref(null);
@@ -490,6 +532,9 @@ onMounted(async () => {
 onUnmounted(() => {
     document.removeEventListener("click", handleClickOutside);
     window.removeEventListener("online", handleOnline);
+    if (isModalOpen.value) {
+        document.body.style.overflow = previousBodyOverflow;
+    }
 });
 </script>
 
@@ -729,8 +774,8 @@ onUnmounted(() => {
             </div>
         </div>
     </div>
-    <div class="modal-overlay" :class="{ open: isModalOpen }" @click.self="closeModal">
-        <div class="modal-content">
+    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal" @keydown.tab="handleTabTrap" @keydown.escape="closeModal">
+        <div class="modal-content" ref="modalRef">
             <div class="modal-header">
                 <h2>Forge New Game</h2>
                 <button id="close-modal" class="modal-close" @click="closeModal">&times;</button>
@@ -1618,8 +1663,6 @@ onUnmounted(() => {
 
 .modal-overlay {
     display: flex;
-    opacity: 0;
-    pointer-events: none;
     flex-direction: column;
     position: fixed;
     top: 0;
@@ -1633,11 +1676,6 @@ onUnmounted(() => {
     align-items: center;
     transition: all 0.2s ease;
     overflow: hidden;
-
-    &.open {
-        opacity: 1;
-        pointer-events: auto;
-    }
 
     .modal-content {
         background: colors.$bg-card;
