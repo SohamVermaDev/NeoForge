@@ -1875,7 +1875,9 @@ onUnmounted(() => {
                 display: flex;
                 justify-content: flex-end;
                 gap: 1rem;
-                margin-top: 1.5rem;
+                margin-top: 2rem;
+                padding-top: 1.25rem;
+                border-top: 1px solid colors.$border-divider;
 
                 .cancel-btn,
                 .save-btn {
@@ -1890,19 +1892,38 @@ onUnmounted(() => {
                     background: transparent;
                     border: 1px solid colors.$border-divider;
                     color: colors.$text-secondary;
+                    padding: 0.5rem 1.2rem;
+                    border-radius: variables.$radius;
+                    transition: variables.$transition-smooth;
 
                     &:hover {
-                        border-color: colors.$accent;
-                        color: colors.$accent;
+                        color: colors.$status-error;
+                        border-color: colors.$status-error;
+                        background: functions.alpha(colors.$status-error, 0.05);
+                    }
+
+                    &:focus-visible {
+                        @include mixins.focus-ring(colors.$bg-card, colors.$status-error);
                     }
                 }
 
                 .save-btn {
+                    color: colors.$text-primary;
                     background: colors.$accent;
-                    color: white;
+                    transition: variables.$transition-smooth;
 
                     &:hover {
                         background: colors.$accent-hover;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 12px functions.alpha(colors.$accent, 0.3);
+                    }
+
+                    &:active {
+                        transform: translateY(0);
+                    }
+
+                    &:focus-visible {
+                        @include mixins.focus-ring;
                     }
                 }
             }
