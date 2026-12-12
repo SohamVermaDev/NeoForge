@@ -1689,7 +1689,7 @@ onUnmounted(() => {
             top: 0;
             justify-content: space-between;
             align-items: center;
-            padding: 0.5rem 1.25rem;
+            padding: 1.25rem 1.5rem;
             background: colors.$bg-card;
             border-bottom: 1px solid colors.$border-divider;
 
@@ -1700,15 +1700,26 @@ onUnmounted(() => {
             }
 
             .modal-close {
-                background: none;
+                background: transparent;
                 border: none;
-                font-size: 2rem;
                 cursor: pointer;
                 color: colors.$text-secondary;
-                transition: color 0.2s;
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: variables.$radius;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2rem;
+                transition: variables.$transition-smooth;
 
                 &:hover {
-                    color: colors.$accent;
+                    color: colors.$status-error;
+                    background: functions.alpha(colors.$status-error, 0.1);
+                }
+
+                &:focus-visible {
+                    @include mixins.focus-ring(colors.$bg-card, colors.$status-error);
                 }
             }
         }
