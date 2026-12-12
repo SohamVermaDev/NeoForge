@@ -782,19 +782,19 @@ onUnmounted(() => {
             </div>
             <form @submit.prevent="createGames">
                 <div class="form-group">
-                    <label>Game Title *</label>
+                    <label>Game Title <span class="required">*</span></label>
                     <input type="text" v-model="form.title" required />
                 </div>
                 <div class="form-group">
-                    <label>Developer/Publisher *</label>
+                    <label>Developer/Publisher <span class="required">*</span></label>
                     <input type="text" v-model="form.developer" required placeholder="e.g., Electronic Arts, Activision" />
                 </div>
                 <div class="form-group">
-                    <label>Genre *</label>
+                    <label>Genre <span class="required">*</span></label>
                     <input type="text" v-model="form.genre" required placeholder="e.g., RPG, Action" />
                 </div>
                 <div class="form-group platform-row">
-                    <label>Platforms *</label>
+                    <label>Platforms <span class="required">*</span></label>
                     <div class="platform-checkboxes">
                         <label class="platform-label">
                             <input type="checkbox" value="pc" v-model="form.platforms" />
@@ -820,7 +820,7 @@ onUnmounted(() => {
                 </div>
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>Price ($) *</label>
+                        <label>Price ($) <span class="required">*</span></label>
                         <input type="number" v-model.number="form.price" step="0.01" min="0" required placeholder="0.00" />
                     </div>
                     <div class="form-group">
@@ -828,7 +828,7 @@ onUnmounted(() => {
                         <input type="number" v-model.number="form.rating" step="0.1" min="0" max="10" placeholder="—" />
                     </div>
                     <div class="form-group">
-                        <label>Stock *</label>
+                        <label>Stock <span class="required">*</span></label>
                         <input type="number" v-model.number="form.stock" min="0" required placeholder="0" />
                     </div>
                 </div>
@@ -1732,9 +1732,15 @@ onUnmounted(() => {
 
                 label {
                     display: block;
-                    margin-bottom: 0.2rem;
+                    margin-bottom: 0.4rem;
                     font-weight: 600;
                     color: colors.$text-primary;
+                    font-size: 0.9rem;
+
+                    .required {
+                        font-weight: 400;
+                        color: functions.alpha(colors.$status-error, 0.8);
+                    }
                 }
 
                 input,
