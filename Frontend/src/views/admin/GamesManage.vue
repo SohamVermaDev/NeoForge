@@ -774,71 +774,73 @@ onUnmounted(() => {
             </div>
         </div>
     </div>
-    <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal" @keydown.tab="handleTabTrap" @keydown.escape="closeModal">
-        <div class="modal-content" ref="modalRef">
-            <div class="modal-header">
-                <h2>Forge New Game</h2>
-                <button id="close-modal" class="modal-close" @click="closeModal">&times;</button>
+    <Transition name="fade">
+        <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal" @keydown.tab="handleTabTrap" @keydown.escape="closeModal">
+            <div class="modal-content" ref="modalRef">
+                <div class="modal-header">
+                    <h2>Forge New Game</h2>
+                    <button id="close-modal" class="modal-close" @click="closeModal">&times;</button>
+                </div>
+                <form @submit.prevent="createGames">
+                    <div class="form-group">
+                        <label>Game Title <span class="required">*</span></label>
+                        <input type="text" v-model="form.title" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Developer/Publisher <span class="required">*</span></label>
+                        <input type="text" v-model="form.developer" required placeholder="e.g., Electronic Arts, Activision" />
+                    </div>
+                    <div class="form-group">
+                        <label>Genre <span class="required">*</span></label>
+                        <input type="text" v-model="form.genre" required placeholder="e.g., RPG, Action" />
+                    </div>
+                    <div class="form-group platform-row">
+                        <label>Platforms <span class="required">*</span></label>
+                        <div class="platform-checkboxes">
+                            <label class="platform-label">
+                                <input type="checkbox" value="pc" v-model="form.platforms" />
+                                <span class="platform pc">PC</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="ps5" v-model="form.platforms" />
+                                <span class="platform ps5">PS5</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="ps4" v-model="form.platforms" />
+                                <span class="platform ps4">PS4</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="xsx" v-model="form.platforms" />
+                                <span class="platform xsx">XSX</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="nsw" v-model="form.platforms" />
+                                <span class="platform nsw">NSW</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Price ($) <span class="required">*</span></label>
+                            <input type="number" v-model.number="form.price" step="0.01" min="0" required placeholder="0.00" />
+                        </div>
+                        <div class="form-group">
+                            <label>Rating (0-10)</label>
+                            <input type="number" v-model.number="form.rating" step="0.1" min="0" max="10" placeholder="—" />
+                        </div>
+                        <div class="form-group">
+                            <label>Stock <span class="required">*</span></label>
+                            <input type="number" v-model.number="form.stock" min="0" required placeholder="0" />
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
+                        <button type="submit" class="save-btn">Add Game</button>
+                    </div>
+                </form>
             </div>
-            <form @submit.prevent="createGames">
-                <div class="form-group">
-                    <label>Game Title <span class="required">*</span></label>
-                    <input type="text" v-model="form.title" required />
-                </div>
-                <div class="form-group">
-                    <label>Developer/Publisher <span class="required">*</span></label>
-                    <input type="text" v-model="form.developer" required placeholder="e.g., Electronic Arts, Activision" />
-                </div>
-                <div class="form-group">
-                    <label>Genre <span class="required">*</span></label>
-                    <input type="text" v-model="form.genre" required placeholder="e.g., RPG, Action" />
-                </div>
-                <div class="form-group platform-row">
-                    <label>Platforms <span class="required">*</span></label>
-                    <div class="platform-checkboxes">
-                        <label class="platform-label">
-                            <input type="checkbox" value="pc" v-model="form.platforms" />
-                            <span class="platform pc">PC</span>
-                        </label>
-                        <label class="platform-label">
-                            <input type="checkbox" value="ps5" v-model="form.platforms" />
-                            <span class="platform ps5">PS5</span>
-                        </label>
-                        <label class="platform-label">
-                            <input type="checkbox" value="ps4" v-model="form.platforms" />
-                            <span class="platform ps4">PS4</span>
-                        </label>
-                        <label class="platform-label">
-                            <input type="checkbox" value="xsx" v-model="form.platforms" />
-                            <span class="platform xsx">XSX</span>
-                        </label>
-                        <label class="platform-label">
-                            <input type="checkbox" value="nsw" v-model="form.platforms" />
-                            <span class="platform nsw">NSW</span>
-                        </label>
-                    </div>
-                </div>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Price ($) <span class="required">*</span></label>
-                        <input type="number" v-model.number="form.price" step="0.01" min="0" required placeholder="0.00" />
-                    </div>
-                    <div class="form-group">
-                        <label>Rating (0-10)</label>
-                        <input type="number" v-model.number="form.rating" step="0.1" min="0" max="10" placeholder="—" />
-                    </div>
-                    <div class="form-group">
-                        <label>Stock <span class="required">*</span></label>
-                        <input type="number" v-model.number="form.stock" min="0" required placeholder="0" />
-                    </div>
-                </div>
-                <div class="form-actions">
-                    <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
-                    <button type="submit" class="save-btn">Add Game</button>
-                </div>
-            </form>
         </div>
-    </div>
+    </Transition>
 </template>
 
 <style scoped lang="scss">
@@ -1939,5 +1941,25 @@ onUnmounted(() => {
     100% {
         background-position: -200% 0;
     }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: variables.$transition-fast;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+.fade-enter-active .modal-content,
+.fade-leave-active .modal-content {
+    transition: variables.$transition-fast;
+}
+
+.fade-enter-from .modal-content,
+.fade-leave-to .modal-content {
+    transform: scale(0.98);
 }
 </style>
