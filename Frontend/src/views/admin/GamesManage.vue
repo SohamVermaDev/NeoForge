@@ -1470,7 +1470,7 @@ onUnmounted(() => {
                                 background: colors.$status-error;
 
                                 &:hover {
-                                    background: #dc2626; // A darker red for hover
+                                    background: #dc2626;
                                     box-shadow: 0 4px 12px functions.alpha(colors.$status-error, 0.3);
                                 }
                             }
