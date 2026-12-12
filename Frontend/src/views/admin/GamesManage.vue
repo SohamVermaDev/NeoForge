@@ -821,15 +821,15 @@ onUnmounted(() => {
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Price ($) *</label>
-                        <input type="number" v-model.number="form.price" step="0.01" min="0" required />
+                        <input type="number" v-model.number="form.price" step="0.01" min="0" required placeholder="0.00" />
                     </div>
                     <div class="form-group">
                         <label>Rating (0-10)</label>
-                        <input type="number" v-model.number="form.rating" step="0.1" min="0.1" max="10" value="0" />
+                        <input type="number" v-model.number="form.rating" step="0.1" min="0" max="10" placeholder="—" />
                     </div>
                     <div class="form-group">
                         <label>Stock *</label>
-                        <input type="number" v-model.number="form.stock" min="0" required />
+                        <input type="number" v-model.number="form.stock" min="0" required placeholder="0" />
                     </div>
                 </div>
                 <div class="form-actions">
@@ -1714,7 +1714,7 @@ onUnmounted(() => {
         }
 
         form {
-            padding: 1.25rem;
+            padding: 1.5rem;
 
             .form-group {
                 margin-bottom: 1.2rem;
@@ -1729,13 +1729,13 @@ onUnmounted(() => {
                 input,
                 select {
                     width: 100%;
-                    padding: 0.5rem;
+                    padding: 0.6rem 0.8rem;
                     background: colors.$bg-sidebar;
                     border: 1px solid colors.$border-divider;
                     border-radius: variables.$radius;
                     color: colors.$text-primary;
                     font-size: 0.9rem;
-                    transition: all 0.2s ease;
+                    transition: variables.$transition-fast;
                     outline: none;
                     box-shadow: none;
 
