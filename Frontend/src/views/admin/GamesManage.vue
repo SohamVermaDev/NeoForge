@@ -1,14 +1,16 @@
 <script setup>
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
-import { createGameRequest, fetchGamesRequest } from "@/services/gameService";
+import { createGameRequest, fetchGamesRequest, updateGameRequest } from "@/services/gameService";
 import getGameErrorMessage from "@/constants/gamesErrors";
 
 const authStore = useAuthStore();
 
 const modalRef = ref(null);
+const editingGameId = ref(null);
 const isModalOpen = ref(false);
 let previousBodyOverflow = "";
+
 const form = reactive({
     title: "",
     developer: "",
@@ -29,9 +31,28 @@ const resetForm = () => {
     form.stock = null;
 };
 
+const openEditModal = (game) => {
+    editingGameId.value = game.id;
+    form.title = game.title;
+    form.developer = game.developer;
+    form.genre = game.genre;
+    form.price = game.price;
+    form.platforms = [...game.platforms];
+    form.rating = game.rating;
+    form.stock = game.stock;
+    isModalOpen.value = true;
+};
+
+const openModal = () => {
+    editingGameId.value = null;
+    resetForm();
+    isModalOpen.value = true;
+};
+
 const closeModal = () => {
     resetForm();
     isModalOpen.value = false;
+    editingGameId.value = null;
 };
 
 const handleTabTrap = (e) => {
@@ -467,14 +488,18 @@ const fetchGames = async () => {
     }
 };
 
-const createGames = async () => {
+const submitForm = async () => {
+    const isEditing = !!editingGameId.value;
     try {
-        await createGameRequest(authStore.token, form);
-        resetForm();
-        isModalOpen.value = false;
+        if (isEditing) {
+            await updateGameRequest(authStore.token, editingGameId.value, form);
+        } else {
+            await createGameRequest(authStore.token, form);
+        }
+        closeModal();
         fetchGames();
     } catch (error) {
-        alert(`Error creating game: ${error.message}`);
+        alert(`Error ${isEditing ? "updating" : "creating"} game: ${error.message}`);
     }
 };
 
@@ -545,7 +570,7 @@ onUnmounted(() => {
                 <input v-model="searchTerm" type="text" placeholder="Search games..." class="search-input" />
                 <button class="reset" @click="resetFilters">Reset All Filters</button>
                 <div class="add-game-container">
-                    <button class="add-game-btn" @click="isModalOpen = true">+ Add New Game</button>
+                    <button class="add-game-btn" @click="openModal">+ Add New Game</button>
                 </div>
             </div>
             <div class="filter-wrapper">
@@ -723,7 +748,7 @@ onUnmounted(() => {
                         </td>
                         <td>
                             <div class="actions">
-                                <button class="action-btn edit">Edit</button>
+                                <button class="action-btn edit" @click="openEditModal(game)">Edit</button>
                                 <button class="action-btn delete">Delete</button>
                             </div>
                         </td>
@@ -778,10 +803,10 @@ onUnmounted(() => {
         <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal" @keydown.tab="handleTabTrap" @keydown.escape="closeModal">
             <div class="modal-content" ref="modalRef">
                 <div class="modal-header">
-                    <h2>Forge New Game</h2>
+                    <h2>{{ editingGameId ? "Edit game" : "Forge New Game" }}</h2>
                     <button id="close-modal" class="modal-close" @click="closeModal">&times;</button>
                 </div>
-                <form @submit.prevent="createGames">
+                <form @submit.prevent="submitForm">
                     <div class="form-group">
                         <label>Game Title <span class="required">*</span></label>
                         <input type="text" v-model="form.title" required />
@@ -835,7 +860,7 @@ onUnmounted(() => {
                     </div>
                     <div class="form-actions">
                         <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
-                        <button type="submit" class="save-btn">Add Game</button>
+                        <button type="submit" class="save-btn">{{ editingGameId ? "Save Changes" : "Add Game" }}</button>
                     </div>
                 </form>
             </div>
