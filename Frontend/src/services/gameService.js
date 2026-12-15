@@ -35,3 +35,22 @@ export const fetchGamesRequest = async (token) => {
     const data = await response.json();
     return data.formattedGames;
 };
+
+export const updateGameRequest = async (token, id, gameData) => {
+    const response = await fetch(`${API_BASE}/api/games/${id}`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(gameData),
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.code || `Updating game failed (${response.status})`);
+    }
+
+    const data = await response.json();
+    return data.id;
+};
