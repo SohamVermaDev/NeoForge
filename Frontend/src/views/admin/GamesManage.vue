@@ -860,7 +860,14 @@ onUnmounted(() => {
                     </div>
                     <div class="form-actions">
                         <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
-                        <button type="submit" class="save-btn">{{ editingGameId ? "Save Changes" : "Add Game" }}</button>
+                        <button
+                            type="submit"
+                            class="save-btn"
+                            :disabled="form.platforms.length === 0"
+                            :title="form.platforms.length === 0 ? 'Select at least one platform' : ''"
+                        >
+                            {{ editingGameId ? "Save Changes" : "Add Game" }}
+                        </button>
                     </div>
                 </form>
             </div>
@@ -1939,18 +1946,23 @@ onUnmounted(() => {
                     background: colors.$accent;
                     transition: variables.$transition-smooth;
 
-                    &:hover {
+                    &:not(:disabled):hover {
                         background: colors.$accent-hover;
                         transform: translateY(-1px);
                         box-shadow: 0 4px 12px functions.alpha(colors.$accent, 0.3);
                     }
 
-                    &:active {
+                    &:not(:disabled):active {
                         transform: translateY(0);
                     }
 
                     &:focus-visible {
                         @include mixins.focus-ring;
+                    }
+
+                    &:disabled {
+                        opacity: 0.5;
+                        cursor: not-allowed;
                     }
                 }
             }
