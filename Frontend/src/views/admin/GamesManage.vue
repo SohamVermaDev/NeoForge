@@ -9,6 +9,7 @@ const authStore = useAuthStore();
 const modalRef = ref(null);
 const editingGameId = ref(null);
 const isModalOpen = ref(false);
+const isSubmitting = ref(false);
 let previousBodyOverflow = "";
 
 const form = reactive({
@@ -490,6 +491,7 @@ const fetchGames = async () => {
 
 const submitForm = async () => {
     const isEditing = !!editingGameId.value;
+    isSubmitting.value = true;
     try {
         if (isEditing) {
             await updateGameRequest(authStore.token, editingGameId.value, form);
@@ -500,6 +502,8 @@ const submitForm = async () => {
         fetchGames();
     } catch (error) {
         alert(`Error ${isEditing ? "updating" : "creating"} game: ${error.message}`);
+    } finally {
+        isSubmitting.value = false;
     }
 };
 
@@ -863,9 +867,10 @@ onUnmounted(() => {
                         <button
                             type="submit"
                             class="save-btn"
-                            :disabled="form.platforms.length === 0"
+                            :disabled="form.platforms.length === 0 || isSubmitting"
                             :title="form.platforms.length === 0 ? 'Select at least one platform' : ''"
                         >
+                            <span v-if="isSubmitting" class="spinner"></span>
                             {{ editingGameId ? "Save Changes" : "Add Game" }}
                         </button>
                     </div>
@@ -1942,9 +1947,22 @@ onUnmounted(() => {
                 }
 
                 .save-btn {
+                    @include mixins.flex-center;
+                    display: inline-flex;
+                    min-width: 8rem;
                     color: colors.$text-primary;
                     background: colors.$accent;
                     transition: variables.$transition-smooth;
+
+                    .spinner {
+                        display: inline-block;
+                        width: 1.2rem;
+                        height: 1.2rem;
+                        border: 2px solid rgba(255, 255, 255, 0.3);
+                        border-top-color: colors.$text-primary;
+                        border-radius: 50%;
+                        animation: spin 0.6s linear infinite;
+                    }
 
                     &:not(:disabled):hover {
                         background: colors.$accent-hover;
@@ -1977,6 +1995,12 @@ onUnmounted(() => {
 
     100% {
         background-position: -200% 0;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
     }
 }
 
