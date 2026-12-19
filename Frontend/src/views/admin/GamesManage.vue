@@ -1,10 +1,100 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from "vue";
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { useAuthStore } from "@/stores/auth";
-import { fetchGamesRequest } from "@/services/gameService";
+import { createGameRequest, fetchGamesRequest, updateGameRequest } from "@/services/gameService";
 import getGameErrorMessage from "@/constants/gamesErrors";
 
 const authStore = useAuthStore();
+
+const modalRef = ref(null);
+const editingGameId = ref(null);
+const isModalOpen = ref(false);
+const isSubmitting = ref(false);
+let previousBodyOverflow = "";
+
+const form = reactive({
+    title: "",
+    developer: "",
+    genre: "",
+    platforms: [],
+    price: null,
+    rating: null,
+    stock: null,
+});
+
+const resetForm = () => {
+    form.title = "";
+    form.developer = "";
+    form.genre = "";
+    form.platforms = [];
+    form.price = null;
+    form.rating = null;
+    form.stock = null;
+};
+
+const openEditModal = (game) => {
+    editingGameId.value = game.id;
+    form.title = game.title;
+    form.developer = game.developer;
+    form.genre = game.genre;
+    form.price = game.price;
+    form.platforms = [...game.platforms];
+    form.rating = game.rating;
+    form.stock = game.stock;
+    isModalOpen.value = true;
+};
+
+const openModal = () => {
+    editingGameId.value = null;
+    resetForm();
+    isModalOpen.value = true;
+};
+
+const closeModal = () => {
+    resetForm();
+    isModalOpen.value = false;
+    editingGameId.value = null;
+};
+
+const handleTabTrap = (e) => {
+    if (!modalRef.value) return;
+
+    const focusableElements = modalRef.value.querySelectorAll(
+        "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"
+    );
+
+    if (focusableElements.length === 0) return;
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (e.shiftKey) {
+        if (document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement.focus();
+        }
+    } else {
+        if (document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+        }
+    }
+};
+
+watch(isModalOpen, async (isOpen) => {
+    if (isOpen) {
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+
+        await nextTick();
+        if (!isModalOpen.value || !modalRef.value) return;
+
+        const firstInput = modalRef.value.querySelector("input:not([type='checkbox']):not([disabled])");
+        if (firstInput) firstInput.focus();
+    } else {
+        document.body.style.overflow = previousBodyOverflow;
+    }
+});
 
 const games = ref([]);
 const fetchError = ref(null);
@@ -399,6 +489,24 @@ const fetchGames = async () => {
     }
 };
 
+const submitForm = async () => {
+    const isEditing = !!editingGameId.value;
+    isSubmitting.value = true;
+    try {
+        if (isEditing) {
+            await updateGameRequest(authStore.token, editingGameId.value, form);
+        } else {
+            await createGameRequest(authStore.token, form);
+        }
+        closeModal();
+        fetchGames();
+    } catch (error) {
+        alert(`Error ${isEditing ? "updating" : "creating"} game: ${error.message}`);
+    } finally {
+        isSubmitting.value = false;
+    }
+};
+
 const handleOnline = () => {
     if (fetchError.value) fetchGames();
 };
@@ -453,6 +561,9 @@ onMounted(async () => {
 onUnmounted(() => {
     document.removeEventListener("click", handleClickOutside);
     window.removeEventListener("online", handleOnline);
+    if (isModalOpen.value) {
+        document.body.style.overflow = previousBodyOverflow;
+    }
 });
 </script>
 
@@ -463,7 +574,7 @@ onUnmounted(() => {
                 <input v-model="searchTerm" type="text" placeholder="Search games..." class="search-input" />
                 <button class="reset" @click="resetFilters">Reset All Filters</button>
                 <div class="add-game-container">
-                    <button class="add-game-btn">+ Add New Game</button>
+                    <button class="add-game-btn" @click="openModal">+ Add New Game</button>
                 </div>
             </div>
             <div class="filter-wrapper">
@@ -641,7 +752,7 @@ onUnmounted(() => {
                         </td>
                         <td>
                             <div class="actions">
-                                <button class="action-btn edit">Edit</button>
+                                <button class="action-btn edit" @click="openEditModal(game)">Edit</button>
                                 <button class="action-btn delete">Delete</button>
                             </div>
                         </td>
@@ -692,74 +803,81 @@ onUnmounted(() => {
             </div>
         </div>
     </div>
-    <div class="modal-overlay">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Forge New Game</h2>
-                <button id="close-modal" class="modal-close">&times;</button>
-            </div>
-            <form>
-                <div class="form-group">
-                    <label>Game Title *</label>
-                    <input type="text" required />
+    <Transition name="fade">
+        <div v-if="isModalOpen" class="modal-overlay" @click.self="closeModal" @keydown.tab="handleTabTrap" @keydown.escape="closeModal">
+            <div class="modal-content" ref="modalRef">
+                <div class="modal-header">
+                    <h2>{{ editingGameId ? "Edit game" : "Forge New Game" }}</h2>
+                    <button id="close-modal" class="modal-close" @click="closeModal">&times;</button>
                 </div>
-                <div class="form-group">
-                    <label>Developer/Publisher *</label>
-                    <input type="text" required placeholder="e.g., Electronic Arts, Activision" />
-                </div>
-                <div class="form-group">
-                    <label>Genre *</label>
-                    <input type="text" required placeholder="e.g., RPG, Action" />
-                </div>
-                <div class="form-group">
-                    <label>Price ($) *</label>
-                    <input type="number" step="0.01" min="0" required />
-                </div>
-                <div class="form-group">
-                    <label>Platforms *</label>
-                    <div class="platform-checkboxes">
-                        <label>
-                            <input type="checkbox" value="pc" />
-                            <div class="checkmark"></div>
-                            <span class="platform pc">PC</span>
-                        </label>
-                        <label>
-                            <input type="checkbox" value="ps5" />
-                            <div class="checkmark"></div>
-                            <span class="platform ps5">PS5</span>
-                        </label>
-                        <label>
-                            <input type="checkbox" value="ps4" />
-                            <div class="checkmark"></div>
-                            <span class="platform ps4">PS4</span>
-                        </label>
-                        <label>
-                            <input type="checkbox" value="xsx" />
-                            <div class="checkmark"></div>
-                            <span class="platform xsx">XSX</span>
-                        </label>
-                        <label>
-                            <input type="checkbox" value="nsw" />
-                            <div class="checkmark"></div>
-                            <span class="platform nsw">NSW</span>
-                        </label>
+                <form @submit.prevent="submitForm">
+                    <div class="form-group">
+                        <label>Game Title <span class="required">*</span></label>
+                        <input type="text" v-model="form.title" required />
                     </div>
-                </div>
-                <div class="form-group">
-                    <label>Stock *</label>
-                    <input type="number" min="0" required />
-                </div>
-                <div class="form-group">
-                    <label>Rating (0-10)</label>
-                    <input type="number" step="0.1" min="0.1" max="10" value="0" />
-                </div>
-                <div class="form-actions">
-                    <button type="button" class="cancel-btn">Cancel</button>
-                    <button type="submit" class="save-btn">Add Game</button>
-                </div>
-            </form>
+                    <div class="form-group">
+                        <label>Developer/Publisher <span class="required">*</span></label>
+                        <input type="text" v-model="form.developer" required placeholder="e.g., Electronic Arts, Activision" />
+                    </div>
+                    <div class="form-group">
+                        <label>Genre <span class="required">*</span></label>
+                        <input type="text" v-model="form.genre" required placeholder="e.g., RPG, Action" />
+                    </div>
+                    <div class="form-group platform-row">
+                        <label>Platforms <span class="required">*</span></label>
+                        <div class="platform-checkboxes">
+                            <label class="platform-label">
+                                <input type="checkbox" value="pc" v-model="form.platforms" />
+                                <span class="platform pc">PC</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="ps5" v-model="form.platforms" />
+                                <span class="platform ps5">PS5</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="ps4" v-model="form.platforms" />
+                                <span class="platform ps4">PS4</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="xsx" v-model="form.platforms" />
+                                <span class="platform xsx">XSX</span>
+                            </label>
+                            <label class="platform-label">
+                                <input type="checkbox" value="nsw" v-model="form.platforms" />
+                                <span class="platform nsw">NSW</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Price ($) <span class="required">*</span></label>
+                            <input type="number" v-model.number="form.price" step="0.01" min="0" required placeholder="0.00" />
+                        </div>
+                        <div class="form-group">
+                            <label>Rating (0-10)</label>
+                            <input type="number" v-model.number="form.rating" step="0.1" min="0" max="10" placeholder="—" />
+                        </div>
+                        <div class="form-group">
+                            <label>Stock <span class="required">*</span></label>
+                            <input type="number" v-model.number="form.stock" min="0" required placeholder="0" />
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" @click="closeModal">Cancel</button>
+                        <button
+                            type="submit"
+                            class="save-btn"
+                            :disabled="form.platforms.length === 0 || isSubmitting"
+                            :title="form.platforms.length === 0 ? 'Select at least one platform' : ''"
+                        >
+                            <span v-if="isSubmitting" class="spinner"></span>
+                            {{ editingGameId ? "Save Changes" : "Add Game" }}
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
+    </Transition>
 </template>
 
 <style scoped lang="scss">
@@ -1075,6 +1193,8 @@ onUnmounted(() => {
                         gap: 0.4rem;
 
                         @at-root .platform {
+                            @include mixins.flex-center;
+                            display: inline-flex;
                             padding: 0.2rem 0.5rem;
                             border-radius: 0.25rem;
                             font-size: 0.75rem;
@@ -1581,31 +1701,21 @@ onUnmounted(() => {
 
 .modal-overlay {
     display: flex;
-    opacity: 0;
-    pointer-events: none;
     flex-direction: column;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(1.25px);
     z-index: 2000;
     justify-content: center;
     align-items: center;
-    transition: all 0.2s ease;
-    overflow: hidden;
-
-    &.open {
-        opacity: 1;
-        pointer-events: auto;
-    }
+    padding: 1rem;
 
     .modal-content {
         background: colors.$bg-card;
-        border-radius: variables.$radius-lg;
-        width: 40vw;
+        border-radius: 0.75rem;
+        width: 100%;
+        max-width: 40rem;
         max-height: 95vh;
         height: auto;
         overflow-y: auto;
@@ -1618,7 +1728,7 @@ onUnmounted(() => {
             top: 0;
             justify-content: space-between;
             align-items: center;
-            padding: 0.5rem 1.25rem;
+            padding: 1.25rem 1.5rem;
             background: colors.$bg-card;
             border-bottom: 1px solid colors.$border-divider;
 
@@ -1629,42 +1739,59 @@ onUnmounted(() => {
             }
 
             .modal-close {
-                background: none;
+                background: transparent;
                 border: none;
-                font-size: 2rem;
                 cursor: pointer;
                 color: colors.$text-secondary;
-                transition: color 0.2s;
+                width: 2.25rem;
+                height: 2.25rem;
+                border-radius: variables.$radius;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2rem;
+                transition: variables.$transition-smooth;
 
                 &:hover {
-                    color: colors.$accent;
+                    color: colors.$status-error;
+                    background: functions.alpha(colors.$status-error, 0.1);
+                }
+
+                &:focus-visible {
+                    @include mixins.focus-ring(colors.$bg-card, colors.$status-error);
                 }
             }
         }
 
         form {
-            padding: 1.25rem;
+            padding: 1.5rem;
 
             .form-group {
                 margin-bottom: 1.2rem;
 
                 label {
                     display: block;
-                    margin-bottom: 0.2rem;
+                    margin-bottom: 0.4rem;
                     font-weight: 600;
                     color: colors.$text-primary;
+                    font-size: 0.9rem;
+
+                    .required {
+                        font-weight: 400;
+                        color: functions.alpha(colors.$status-error, 0.8);
+                    }
                 }
 
                 input,
                 select {
                     width: 100%;
-                    padding: 0.5rem;
+                    padding: 0.6rem 0.8rem;
                     background: colors.$bg-sidebar;
                     border: 1px solid colors.$border-divider;
                     border-radius: variables.$radius;
                     color: colors.$text-primary;
                     font-size: 0.9rem;
-                    transition: all 0.2s ease;
+                    transition: variables.$transition-fast;
                     outline: none;
                     box-shadow: none;
 
@@ -1700,44 +1827,86 @@ onUnmounted(() => {
                     }
                 }
 
-                .platform-checkboxes {
+                &.platform-row {
                     display: flex;
-                    flex-wrap: wrap;
-                    gap: 1rem;
+                    align-items: center;
+                    gap: 1.25rem;
+                    margin-bottom: 1.5rem;
 
                     label {
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 0.3rem;
-                        font-weight: normal;
+                        margin-bottom: 0;
+                        white-space: nowrap;
                     }
 
-                    input[type="checkbox"] {
-                        appearance: none;
-                        width: 1.2rem;
-                        height: 1.2rem;
-                        border: 1px solid colors.$border-divider;
-                        border-radius: 4px;
-                        background: transparent;
-                        cursor: pointer;
-                        position: relative;
+                    .platform-checkboxes {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 0.6rem;
+                        margin-top: 0;
 
-                        &:checked {
-                            border-color: colors.$accent;
+                        .platform-label {
+                            cursor: pointer;
+                            position: relative;
 
-                            &::after {
-                                content: "";
+                            input[type="checkbox"] {
                                 position: absolute;
-                                top: 50%;
-                                left: 50%;
-                                transform: translate(-50%, -50%);
-                                width: 0.6rem;
-                                height: 0.6rem;
-                                background: colors.$accent;
-                                border-radius: 2px;
+                                opacity: 0;
+                                width: 1px;
+                                height: 1px;
+                                pointer-events: none;
+                            }
+
+                            .platform {
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                                transition: variables.$transition-smooth;
+                            }
+
+                            input:not(:checked) + .platform {
+                                opacity: 1;
+                                background: transparent;
+                                border-color: colors.$border-divider;
+                                color: colors.$text-secondary;
+                                filter: none;
+                            }
+
+                            input:not(:checked) + .platform:hover {
+                                color: colors.$text-primary;
+
+                                border-color: functions.alpha(colors.$text-primary, 0.3);
+
+                                background: functions.alpha(colors.$text-primary, 0.06);
+
+                                transform: translateY(-1px);
+                            }
+
+                            input:checked + .platform {
+                                opacity: 1;
+                                filter: grayscale(0%);
+                            }
+
+                            input:focus-visible + .platform {
+                                opacity: 1;
+                                filter: grayscale(0%);
+                                outline: none;
+                                box-shadow:
+                                    0 0 0 2px colors.$bg-card,
+                                    0 0 0 4px colors.$accent;
                             }
                         }
                     }
+                }
+            }
+
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 1.25rem;
+                margin-bottom: 1.2rem;
+
+                .form-group {
+                    margin-bottom: 0;
                 }
             }
 
@@ -1745,7 +1914,9 @@ onUnmounted(() => {
                 display: flex;
                 justify-content: flex-end;
                 gap: 1rem;
-                margin-top: 1.5rem;
+                margin-top: 2rem;
+                padding-top: 1.25rem;
+                border-top: 1px solid colors.$border-divider;
 
                 .cancel-btn,
                 .save-btn {
@@ -1760,19 +1931,56 @@ onUnmounted(() => {
                     background: transparent;
                     border: 1px solid colors.$border-divider;
                     color: colors.$text-secondary;
+                    padding: 0.5rem 1.2rem;
+                    border-radius: variables.$radius;
+                    transition: variables.$transition-smooth;
 
                     &:hover {
-                        border-color: colors.$accent;
-                        color: colors.$accent;
+                        color: colors.$status-error;
+                        border-color: colors.$status-error;
+                        background: functions.alpha(colors.$status-error, 0.05);
+                    }
+
+                    &:focus-visible {
+                        @include mixins.focus-ring(colors.$bg-card, colors.$status-error);
                     }
                 }
 
                 .save-btn {
+                    @include mixins.flex-center;
+                    display: inline-flex;
+                    min-width: 8rem;
+                    color: colors.$text-primary;
                     background: colors.$accent;
-                    color: white;
+                    transition: variables.$transition-smooth;
 
-                    &:hover {
+                    .spinner {
+                        display: inline-block;
+                        width: 1.2rem;
+                        height: 1.2rem;
+                        border: 2px solid rgba(255, 255, 255, 0.3);
+                        border-top-color: colors.$text-primary;
+                        border-radius: 50%;
+                        animation: spin 0.6s linear infinite;
+                    }
+
+                    &:not(:disabled):hover {
                         background: colors.$accent-hover;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 12px functions.alpha(colors.$accent, 0.3);
+                    }
+
+                    &:not(:disabled):active {
+                        transform: translateY(0);
+                    }
+
+                    &:focus-visible {
+                        @include mixins.focus-ring;
+                    }
+
+                    &:disabled {
+                        opacity: 0.5;
+                        cursor: not-allowed;
                     }
                 }
             }
@@ -1788,5 +1996,31 @@ onUnmounted(() => {
     100% {
         background-position: -200% 0;
     }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: variables.$transition-fast;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+
+.fade-enter-active .modal-content,
+.fade-leave-active .modal-content {
+    transition: variables.$transition-fast;
+}
+
+.fade-enter-from .modal-content,
+.fade-leave-to .modal-content {
+    transform: scale(0.98);
 }
 </style>
