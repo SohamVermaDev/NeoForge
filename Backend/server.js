@@ -36,6 +36,7 @@ if (process.env.JWT_SECRET.length < 16) {
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
 const authRoutes = require("./routes/auth");
 const gameRoutes = require("./routes/games");
@@ -56,10 +57,12 @@ const limiter = rateLimit({
 });
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.use(
     cors({
         origin: true,
+        credentials: true,
     })
 );
 
