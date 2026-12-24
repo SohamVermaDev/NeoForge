@@ -18,7 +18,7 @@ const popoverOpen = ref(false);
 const profileTrigger = ref(null);
 const popoverLogoutRef = ref(null);
 
-const userInitial = computed(() => user.value.username?.charAt(0).toUpperCase() || "?");
+const userInitial = computed(() => user.value?.username?.charAt(0).toUpperCase() || "?");
 
 const togglePopover = () => {
     if (collapsed.value) {
@@ -56,9 +56,9 @@ const handlePopoverFocusOut = (e) => {
     }
 };
 
-const handleLogout = () => {
+const handleLogout = async () => {
     closePopover();
-    authStore.logout();
+    await authStore.logout();
     router.push("/login");
 };
 
@@ -122,7 +122,7 @@ const navLinks = [
                 </li>
             </ul>
 
-            <div class="profile">
+            <div v-if="user" class="profile">
                 <button class="profile-info" ref="profileTrigger" @click="togglePopover">
                     <span class="avatar">
                         {{ userInitial }}

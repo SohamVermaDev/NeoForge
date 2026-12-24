@@ -89,7 +89,7 @@ router.post("/login", validateAuthInput(), async (req, res) => {
         res.cookie("refreshToken", raw, {
             httpOnly: true,
             sameSite: "lax",
-            path: "/auth/refresh",
+            path: "/auth",
             maxAge: 7 * 24 * 60 * 60 * 1000,
             secure: false,
         });
@@ -123,7 +123,7 @@ router.post("/refresh", async (req, res) => {
     const rawToken = req.cookies.refreshToken;
 
     const rejectRefresh = () => {
-        res.clearCookie("refreshToken", { path: "/auth/refresh" });
+        res.clearCookie("refreshToken", { path: "/auth" });
         return res.status(401).json({ code: "invalid_refresh_token" });
     };
 
@@ -185,7 +185,7 @@ router.post("/refresh", async (req, res) => {
         res.cookie("refreshToken", newRaw, {
             httpOnly: true,
             sameSite: "lax",
-            path: "/auth/refresh",
+            path: "/auth",
             maxAge: 7 * 24 * 60 * 60 * 1000,
             secure: false,
         });
@@ -217,7 +217,7 @@ router.post("/refresh", async (req, res) => {
 
 router.post("/logout", async (req, res) => {
     const respondLoggedOut = () => {
-        res.clearCookie("refreshToken", { path: "/auth/refresh" });
+        res.clearCookie("refreshToken", { path: "/auth" });
         return res.status(200).json({ code: "logout_successful" });
     };
 

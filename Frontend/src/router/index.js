@@ -31,8 +31,9 @@ const routes = [
 
 const router = createRouter({ history: createWebHistory(), routes });
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
     const authStore = useAuthStore();
+    if (!authStore.isHydrated) await authStore.hydrate();
 
     if (to.path.startsWith("/admin")) {
         if (authStore.isAuthenticated) {
