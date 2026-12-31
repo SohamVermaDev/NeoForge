@@ -102,7 +102,7 @@ router.post("/login", validateAuthInput(), async (req, res) => {
                 role: user.role,
             },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "15m" }
         );
 
         res.status(200).json({
@@ -198,7 +198,7 @@ router.post("/refresh", async (req, res) => {
                 role: user.role,
             },
             JWT_SECRET,
-            { expiresIn: "7d" }
+            { expiresIn: "15m" }
         );
 
         res.status(200).json({
