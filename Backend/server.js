@@ -36,6 +36,7 @@ if (process.env.JWT_SECRET.length < 16) {
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
 const authRoutes = require("./routes/auth");
 const gameRoutes = require("./routes/games");
@@ -43,6 +44,7 @@ const gameRoutes = require("./routes/games");
 const { testConnection } = require("./db");
 
 const app = express();
+app.set("etag", false);
 app.use(helmet());
 const port = process.env.SERVER_PORT;
 
@@ -56,14 +58,20 @@ const limiter = rateLimit({
 });
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.use(
     cors({
         origin: true,
+        credentials: true,
     })
 );
 
 app.use("/auth", limiter, authRoutes);
+app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+});
 app.use("/api/games", gameRoutes);
 app.get("/", (_req, res) => {
     res.send("<h1>CAN BE /GET!</h1>");

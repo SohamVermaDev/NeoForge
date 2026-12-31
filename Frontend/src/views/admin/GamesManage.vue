@@ -1,10 +1,7 @@
 <script setup>
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
-import { useAuthStore } from "@/stores/auth";
 import { createGameRequest, fetchGamesRequest, updateGameRequest } from "@/services/gameService";
 import getGameErrorMessage from "@/constants/gamesErrors";
-
-const authStore = useAuthStore();
 
 const modalRef = ref(null);
 const editingGameId = ref(null);
@@ -481,7 +478,7 @@ const fetchGames = async () => {
     fetchError.value = null;
 
     try {
-        games.value = await fetchGamesRequest(authStore.token);
+        games.value = await fetchGamesRequest();
     } catch (error) {
         fetchError.value = !navigator.onLine ? getGameErrorMessage("offline") : getGameErrorMessage(error.message);
     } finally {
@@ -494,9 +491,9 @@ const submitForm = async () => {
     isSubmitting.value = true;
     try {
         if (isEditing) {
-            await updateGameRequest(authStore.token, editingGameId.value, form);
+            await updateGameRequest(editingGameId.value, form);
         } else {
-            await createGameRequest(authStore.token, form);
+            await createGameRequest(form);
         }
         closeModal();
         fetchGames();
