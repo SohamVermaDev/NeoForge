@@ -166,17 +166,17 @@ router.post("/refresh", async (req, res) => {
             [tokenRow.user_id, newHashed, tokenRow.family_id]
         );
 
-        const [_rotationResult] = await db.query(
-            "UPDATE refresh_tokens SET revoked_at = NOW(), replaced_by = ? WHERE id = ?",
+        const [rotationResult] = await db.query(
+            "UPDATE refresh_tokens SET revoked_at = NOW(), replaced_by = ? WHERE id = ? AND revoked_at IS NULL",
             [issueResult.insertId, tokenRow.id]
         );
 
-        const [userRows] = await db.query(
-            "SELECT id, username, password, email, role FROM users WHERE id = ? LIMIT 1",
-            [tokenRow.user_id]
-        );
+        if (rotationResult.affectedRows === 0) {
+            const [_revocationResult] = await db.query(
+                "UPDATE refresh_tokens SET revoked_at = NOW() WHERE family_id = ? AND revoked_at IS NULL",
+                [tokenRow.family_id]
+            );
 
-        if (!userRows.length) {
             return rejectRefresh();
         }
 
