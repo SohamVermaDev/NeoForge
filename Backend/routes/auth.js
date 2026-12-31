@@ -181,7 +181,7 @@ router.post("/refresh", async (req, res) => {
         }
 
         const [userRows] = await db.query(
-            "SELECT id, username, password, email, role FROM users WHERE id = ? LIMIT 1",
+            "SELECT id, username, email, role FROM users WHERE id = ? LIMIT 1",
             [tokenRow.user_id]
         );
 
