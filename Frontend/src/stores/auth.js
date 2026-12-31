@@ -66,8 +66,8 @@ export const useAuthStore = defineStore("auth", () => {
     async function logout() {
         try {
             await logoutRequest();
-        } catch (error) {
-            throw error;
+        } catch (err) {
+            console.error("[logout] backend revoke failed:", err.message);
         } finally {
             token.value = null;
             user.value = null;
