@@ -180,6 +180,15 @@ router.post("/refresh", async (req, res) => {
             return rejectRefresh();
         }
 
+        const [userRows] = await db.query(
+            "SELECT id, username, password, email, role FROM users WHERE id = ? LIMIT 1",
+            [tokenRow.user_id]
+        );
+
+        if (!userRows.length) {
+            return rejectRefresh();
+        }
+
         const user = userRows[0];
 
         res.cookie("refreshToken", newRaw, {
