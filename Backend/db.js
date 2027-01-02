@@ -11,9 +11,9 @@ const pool = mysql.createPool({
     queueLimit: 0,
 });
 
-async function testConnection() {
+const testConnection = async () => {
     (await pool.promise().getConnection()).release();
-}
+};
 
 module.exports = {
     db: pool.promise(),
