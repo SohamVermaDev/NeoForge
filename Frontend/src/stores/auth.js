@@ -11,12 +11,12 @@ export const useAuthStore = defineStore("auth", () => {
     const isAuthenticated = computed(() => !!token.value);
     const isAdmin = computed(() => user.value?.role === "admin");
 
-    async function register(username, email, password) {
+    const register = async (username, email, password) => {
         await registerRequest(username, email, password);
         return { success: true };
-    }
+    };
 
-    async function login(email, password) {
+    const login = async (email, password) => {
         try {
             const data = await loginRequest(email, password);
             token.value = data.token;
@@ -30,9 +30,9 @@ export const useAuthStore = defineStore("auth", () => {
         } catch (error) {
             throw error;
         }
-    }
+    };
 
-    async function doRefresh() {
+    const doRefresh = async () => {
         const data = await refreshRequest();
         token.value = data.token;
         user.value = {
@@ -42,16 +42,16 @@ export const useAuthStore = defineStore("auth", () => {
             role: data.role,
         };
         return data.token;
-    }
+    };
 
-    async function refreshAccessToken() {
+    const refreshAccessToken = async () => {
         if (!refreshPromise) {
             refreshPromise = doRefresh().finally(() => (refreshPromise = null));
         }
         return refreshPromise;
-    }
+    };
 
-    async function hydrate() {
+    const hydrate = async () => {
         try {
             await refreshAccessToken();
             return { success: true };
@@ -61,9 +61,9 @@ export const useAuthStore = defineStore("auth", () => {
         } finally {
             isHydrated.value = true;
         }
-    }
+    };
 
-    async function logout() {
+    const logout = async () => {
         try {
             await logoutRequest();
         } catch (err) {
@@ -72,7 +72,7 @@ export const useAuthStore = defineStore("auth", () => {
             token.value = null;
             user.value = null;
         }
-    }
+    };
 
     return {
         token,
