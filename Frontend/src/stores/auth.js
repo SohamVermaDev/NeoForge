@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import { loginRequest, refreshRequest, logoutRequest, registerRequest } from "@/services/authService";
+import { registerRequest, loginRequest, refreshRequest, logoutRequest } from "@/services/authService";
 
 export const useAuthStore = defineStore("auth", () => {
     const token = ref(null);
